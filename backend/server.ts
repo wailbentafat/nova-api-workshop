@@ -9,8 +9,18 @@ interface Book { // the shape every book must have
   cover: string; // image URL
 }
 const app = express(); // create the server application
+let books: Book[] = [ // our "database" for now: an array in memory
+  { id: 1, title: "Dune", author: "Frank Herbert", price: 1800, category: "fiction", cover: "https://covers.openlibrary.org/b/isbn/9780441172719-M.jpg" },
+  { id: 2, title: "A Brief History of Time", author: "Stephen Hawking", price: 1500, category: "science", cover: "https://covers.openlibrary.org/b/isbn/9780553380163-M.jpg" },
+  { id: 3, title: "Clean Code", author: "Robert C. Martin", price: 2500, category: "technology", cover: "https://covers.openlibrary.org/b/isbn/9780132350884-M.jpg" },
+  { id: 4, title: "The Alchemist", author: "Paulo Coelho", price: 1200, category: "fiction", cover: "https://covers.openlibrary.org/b/isbn/9780062315007-M.jpg" },
+];
+let nextId = 5; // the id the next new book will get
 app.get("/", (_req: Request, res: Response) => { // GET / → run this function
   res.send("Bookstore API is running"); // send plain text back
+});
+app.get("/api/books", (_req: Request, res: Response) => { // GET /api/books
+  res.json(books); // JSON.stringify(books) + Content-Type: application/json
 });
 app.listen(3000, () => { // open TCP port 3000 and wait for requests
   console.log("API on http://localhost:3000"); // print once the server is ready
