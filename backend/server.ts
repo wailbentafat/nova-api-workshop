@@ -22,6 +22,15 @@ app.get("/", (_req: Request, res: Response) => { // GET / → run this function
 app.get("/api/books", (_req: Request, res: Response) => { // GET /api/books
   res.json(books); // JSON.stringify(books) + Content-Type: application/json
 });
+app.get("/api/books/:id", (req: Request, res: Response) => { // :id is a route parameter, /api/books/2 → "2"
+  const id = Number(req.params.id); // params are strings, convert to a number
+  const book = books.find((b) => b.id === id); // find the book with that id, or undefined
+  if (!book) { // no book with that id
+    res.status(404).json({ error: "Book not found" }); // 404 = Not Found
+    return; // stop here so we don't send a second response
+  }
+  res.json(book); // 200 OK with the book as JSON
+});
 app.listen(3000, () => { // open TCP port 3000 and wait for requests
   console.log("API on http://localhost:3000"); // print once the server is ready
 });
