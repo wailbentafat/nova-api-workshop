@@ -1,4 +1,5 @@
 import express from "express"; // the web framework that handles HTTP requests
+import cors from "cors"; // lets the browser call us from another origin
 import type { Request, Response } from "express"; // types for req and res
 interface Book { // the shape every book must have
   id: number; // unique number, set by the server
@@ -9,6 +10,7 @@ interface Book { // the shape every book must have
   cover: string; // image URL
 }
 const app = express(); // create the server application
+app.use(cors()); // add Access-Control-Allow-Origin so React (port 5173) can call us
 app.use(express.json()); // read the request body and JSON.parse it into req.body
 let books: Book[] = [ // our "database" for now: an array in memory
   { id: 1, title: "Dune", author: "Frank Herbert", price: 1800, category: "fiction", cover: "https://covers.openlibrary.org/b/isbn/9780441172719-M.jpg" },
