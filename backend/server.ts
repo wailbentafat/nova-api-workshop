@@ -9,6 +9,7 @@ interface Book { // the shape every book must have
   cover: string; // image URL
 }
 const app = express(); // create the server application
+app.use(express.json()); // read the request body and JSON.parse it into req.body
 let books: Book[] = [ // our "database" for now: an array in memory
   { id: 1, title: "Dune", author: "Frank Herbert", price: 1800, category: "fiction", cover: "https://covers.openlibrary.org/b/isbn/9780441172719-M.jpg" },
   { id: 2, title: "A Brief History of Time", author: "Stephen Hawking", price: 1500, category: "science", cover: "https://covers.openlibrary.org/b/isbn/9780553380163-M.jpg" },
@@ -40,6 +41,16 @@ app.get("/api/books/:id", (req: Request, res: Response) => { // :id is a route p
     return; // stop here so we don't send a second response
   }
   res.json(book); // 200 OK with the book as JSON
+});
+app.post("/api/books", (req: Request, res: Response) => { // POST /api/books creates a book
+  const { title, author, price, category, cover } = req.body; // the fields the client sent
+  if (!title || !author || typeof price !== "number") { // never trust the client: check the data
+    res.status(400).json({ error: "title, author and a numeric price are required" }); // 400 = Bad Request
+    return; // stop, nothing was saved
+  }
+  const book: Book = { id: nextId++, title, author, price, category: category || "other", cover: cover || "" }; // build the new book
+  books.push(book); // save it in our array
+  res.status(201).json(book); // 201 = Created, send back the saved book
 });
 app.listen(3000, () => { // open TCP port 3000 and wait for requests
   console.log("API on http://localhost:3000"); // print once the server is ready
