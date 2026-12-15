@@ -52,6 +52,27 @@ app.post("/api/books", (req: Request, res: Response) => { // POST /api/books cre
   books.push(book); // save it in our array
   res.status(201).json(book); // 201 = Created, send back the saved book
 });
+app.put("/api/books/:id", (req: Request, res: Response) => { // PUT /api/books/:id updates a book
+  const id = Number(req.params.id); // which book to update
+  const book = books.find((b) => b.id === id); // find it
+  if (!book) { // nothing to update
+    res.status(404).json({ error: "Book not found" }); // 404 = Not Found
+    return; // stop here
+  }
+  Object.assign(book, req.body, { id: book.id }); // copy the new fields, but keep the same id
+  res.json(book); // 200 OK with the updated book
+});
+
+app.delete("/api/books/:id", (req: Request, res: Response) => { // DELETE /api/books/:id removes a book
+  const id = Number(req.params.id); // which book to delete
+  const before = books.length; // count before deleting
+  books = books.filter((b) => b.id !== id); // keep every book except that one
+  if (books.length === before) { // nothing was removed, so the id didn't exist
+    res.status(404).json({ error: "Book not found" }); // 404 = Not Found
+    return; // stop here
+  }
+  res.status(204).end(); // 204 = No Content: success, empty body
+});
 app.listen(3000, () => { // open TCP port 3000 and wait for requests
   console.log("API on http://localhost:3000"); // print once the server is ready
 });
