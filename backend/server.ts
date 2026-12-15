@@ -19,8 +19,18 @@ let nextId = 5; // the id the next new book will get
 app.get("/", (_req: Request, res: Response) => { // GET / → run this function
   res.send("Bookstore API is running"); // send plain text back
 });
-app.get("/api/books", (_req: Request, res: Response) => { // GET /api/books
-  res.json(books); // JSON.stringify(books) + Content-Type: application/json
+app.get("/api/books", (req: Request, res: Response) => { // GET /api/books?search=...&category=...
+  const search = typeof req.query.search === "string" ? req.query.search : ""; // ?search= text, or empty
+  const category = typeof req.query.category === "string" ? req.query.category : ""; // ?category= text, or empty
+  let result = books; // start with every book
+  if (category) { // only filter when a category was given
+    result = result.filter((b) => b.category === category); // keep books in that category
+  }
+  if (search) { // only filter when a search was given
+    const q = search.toLowerCase(); // compare in lowercase so "DUNE" finds "Dune"
+    result = result.filter((b) => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)); // match title or author
+  }
+  res.json(result); // send the filtered list as JSON
 });
 app.get("/api/books/:id", (req: Request, res: Response) => { // :id is a route parameter, /api/books/2 → "2"
   const id = Number(req.params.id); // params are strings, convert to a number
