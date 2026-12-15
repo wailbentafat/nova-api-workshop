@@ -1,7 +1,8 @@
 # NOVA 2.0 — APIs session: how the bookstore talks to its server
 
+Code: TypeScript (the slides show it as plain JavaScript to keep it short).
 Total: 100 min. Theory 30 min, backend coding 40 min, React coding 25 min, wrap-up 5 min.
-Final code: `backend/server.js` + `frontend/` (Vite + React).
+Final code: `backend/server.ts` + `frontend/` (Vite + React).
 Slides: `slides/nova-api-workshop.pdf` (27 slides).
 
 ## Part 1 — Slides (20 min)
@@ -43,10 +44,10 @@ app.get("/", (req, res) => {
 
 app.listen(3000, () => console.log("API on http://localhost:3000"));
 ```
-Run `node server.js`, open `http://localhost:3000`. **Point out:** you just made a GET request.
+Run `npm start`, open `http://localhost:3000`. **Point out:** you just made a GET request.
 
 ### Step 3 — Return JSON (5 min)
-Add the `books` array (copy from final `server.js`) and:
+Add the `books` array (copy from final `server.ts`) and:
 ```js
 app.get("/api/books", (req, res) => {
   res.json(books);
@@ -65,7 +66,7 @@ app.get("/api/books/:id", (req, res) => {
 Try `/api/books/2` then `/api/books/99`. **Point out:** URL params are strings → `Number()`.
 
 ### Step 5 — Search & category with query params (7 min)
-Replace the Step 3 handler with the `req.query` version from `server.js`.
+Replace the Step 3 handler with the `req.query` version from `server.ts`.
 Try `/api/books?category=fiction` and `?search=code`.
 Link back: "this is the search + filter you built in the JavaScript session — now the server does it."
 
@@ -87,14 +88,14 @@ curl -X DELETE http://localhost:3000/api/books/1 -i
 Restart the server → the changes are gone. **Hook for the next session:** "That's why we need PostgreSQL."
 
 ### Step 8 — React: one fetch wrapper (8 min)
-`npm create vite@latest frontend -- --template react`, add `app.use(cors())` on the server.
-Write `src/api/client.js`: base URL, JSON headers, `JSON.stringify` body, throw on `!res.ok`, `null` on 204.
+`npm create vite@latest frontend -- --template react-ts`, add `app.use(cors())` on the server.
+Write `src/api/client.ts`: base URL, JSON headers, `JSON.stringify` body, throw on `!res.ok`, `null` on 204.
 
 ### Step 9 — API functions + hook (9 min)
-`src/api/books.js`: one function per endpoint. `src/hooks/useBooks.js`: books + loading state, reload after add/delete.
+`src/api/books.ts`: one function per endpoint. `src/hooks/useBooks.ts`: books + loading state, reload after add/delete.
 
 ### Step 10 — Components (8 min)
-`App.jsx` calls `useBooks()`, passes books to `BookCard` as props. `npm run dev`, watch the Network tab.
+`App.tsx` calls `useBooks()`, passes books to `BookCard` as props. `npm run dev`, watch the Network tab.
 Rule to repeat: components never call `fetch`.
 
 ## Part 3 — Wrap-up (5 min)
